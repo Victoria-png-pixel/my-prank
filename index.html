@@ -126,7 +126,7 @@ function startPrank() {
   const gain = audio.createGain();
 
   oscillator.type = "sawtooth";
-  gain.gain.value = 0.07;
+  gain.gain.value = 0.15;
 
   oscillator.connect(gain);
   gain.connect(audio.destination);
