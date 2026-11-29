@@ -1,21 +1,168 @@
- const osc = audio.createOscillator();
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Відео для тебе</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #101010;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  background: #202020;
+  padding: 30px 22px;
+  border-radius: 22px;
+}
+
+.logo {
+  font-size: 32px;
+  font-weight: bold;
+  margin-bottom: 30px;
+}
+
+.logo span {
+  color: #fe2c55;
+}
+
+h1 {
+  font-size: 27px;
+}
+
+p {
+  color: #ccc;
+  line-height: 1.5;
+}
+
+button {
+  width: 100%;
+  padding: 17px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 12px;
+  background: #fe2c55;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.stop {
+  background: #444;
+}
+
+.hidden {
+  display: none;
+}
+
+#sirenIcon {
+  font-size: 75px;
+  margin: 20px;
+}
+
+#result {
+  color: #ff3158;
+  font-size: 30px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="logo">tik<span>tok</span></div>
+
+  <section id="start">
+    <h1>Тобі надіслали відео 🎬</h1>
+    <p>Натисни кнопку, щоб переглянути сюрприз!</p>
+    <button onclick="startPrank()">
+      Переглянути відео
+    </button>
+  </section>
+
+  <section id="prank" class="hidden">
+    <div id="sirenIcon">🚨</div>
+    <h1>УВАГА!</h1>
+    <p id="result">ТЕБЕ РОЗВЕЛИ 😂</p>
+    <p>Сирена працюватиме 8 секунд.</p>
+    <button class="stop" onclick="stopSiren()">
+      Вимкнути звук
+    </button>
+  </section>
+
+</div>
+
+<script>
+let audio;
+let oscillator;
+let timer;
+let interval;
+
+function startPrank() {
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("prank").classList.remove("hidden");
+
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+
+  oscillator = audio.createOscillator();
   const gain = audio.createGain();
-  osc.type = "sawtooth";
-  gain.gain.value = 0.08;
-  osc.connect(gain);
+
+  oscillator.type = "sawtooth";
+  gain.gain.value = 0.07;
+
+  oscillator.connect(gain);
   gain.connect(audio.destination);
-  osc.start();
+
+  oscillator.start();
+
   let high = false;
-  window.siren = setInterval(() => {
+
+  interval = setInterval(() => {
     high = !high;
-    osc.frequency.setValueAtTime(high ? 850 : 600, audio.currentTime);
+    oscillator.frequency.setValueAtTime(
+      high ? 850 : 600,
+      audio.currentTime
+    );
   }, 400);
-  setTimeout(() => {
-    clearInterval(window.siren);
-    osc.stop();
+
+  timer = setTimeout(stopSiren, 8000);
+}
+
+function stopSiren() {
+  clearInterval(interval);
+  clearTimeout(timer);
+
+  if (oscillator) {
+    try {
+      oscillator.stop();
+    } catch(e) {}
+    oscillator = null;
+  }
+
+  if (audio) {
     audio.close();
-  }, 5000);
+    audio = null;
+  }
 }
 </script>
+
 </body>
 </html>
