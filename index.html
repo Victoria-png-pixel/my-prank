@@ -1,0 +1,21 @@
+ const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = "sawtooth";
+  gain.gain.value = 0.08;
+  osc.connect(gain);
+  gain.connect(audio.destination);
+  osc.start();
+  let high = false;
+  window.siren = setInterval(() => {
+    high = !high;
+    osc.frequency.setValueAtTime(high ? 850 : 600, audio.currentTime);
+  }, 400);
+  setTimeout(() => {
+    clearInterval(window.siren);
+    osc.stop();
+    audio.close();
+  }, 5000);
+}
+</script>
+</body>
+</html>
